@@ -222,16 +222,18 @@ namespace NPCCommands.Services
             switch (token.ToLowerInvariant())
             {
                 case "{steamid}":
-                case "{playerid}":
+                case "{uid}":
+                case "{id}":
                     return steamId;
                 case "{name}":
-                case "{playername}":
+                case "{player}":
+                case "{character}":
                     return playerName;
                 case "{flag}":
-                case "{flagid}":
+                case "{npcflag}":
                     return flagText;
                 case "{value}":
-                case "{flagvalue}":
+                case "{val}":
                     return valueText;
                 default:
                     return null;

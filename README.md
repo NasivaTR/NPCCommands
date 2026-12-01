@@ -86,7 +86,7 @@
 | `{flag}` | Triggered flag ID | Logging or passing the flag ID to another command. |
 | `{value}` | New flag value | Progress counters or value-based commands. |
 
-*(Legacy tokens `{playerid}`, `{playername}`, `{flagid}`, and `{flagvalue}` are also accepted automatically.)*
+*(Shorthand aliases `{id}` / `{uid}` for `{steamid}`, `{player}` / `{character}` for `{name}`, `{npcflag}` for `{flag}`, and `{val}` for `{value}` also work automatically.)*
 
 ---
 
