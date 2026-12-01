@@ -365,3 +365,36 @@ When an Unturned quest (`Quest` ID `2100`) completes, Unturned automatically set
 - **Commands did not run when clicking an NPC option:** Enable `TraceExecution = true` and run `/rocket reload` to see exact matches, permission rejections, and active cooldowns in the console without turning off `SilentMode`.
 - **Test without waiting for NPCs or enabling `Cheats`:** Vanilla `/flag` requires `Cheats` enabled and slash syntax (`/flag <player>/<id>/<value>`). Instead, run `/npcc test <player> <flagId> <value>` or `/npcc setflag <player> <flagId> <value>` directly.
 - **Asset errors on server boot:** Check `U3DS/Logs/Server_*.log` for missing `ID >= 2000`, missing `English.dat` lines, or forgotten `Reward_#_Modification Assign` properties.
+
+---
+
+## AI Prompt for Generating NPCs
+
+If you want an AI assistant to generate ready-to-use Unturned NPC files and matching `NPCCommands.configuration.xml` rules for you, copy and customize the prompt below:
+
+```text
+Create a complete Unturned NPC setup compatible with the NPCCommands RocketMod plugin.
+
+What I want this NPC to do:
+- NPC Role / Theme: [e.g., Safezone Kit Officer / VIP Medic / Quest Rewarder]
+- Options / Buttons: [describe each dialogue button, condition, cooldown, permission, and server/player command]
+- Starting Asset ID: [e.g., 2010] and Starting Flag ID: [e.g., 5200]
+
+Strict Unturned .dat & NPCCommands rules to follow:
+1. Generate separate code blocks for each file:
+   - Bundles/NPCs/Characters/<Name>/Asset.dat and English.dat (Type NPC)
+   - Bundles/NPCs/Dialogues/<Name>/Asset.dat and English.dat (Type Dialogue)
+   - (If needed) Bundles/NPCs/Quests/<Name>/Asset.dat and English.dat (Type Quest)
+   - Matching <Binding> entries for NPCCommands.configuration.xml
+2. Use ID >= 2000 for all custom assets and unique 32-char lowercase hex GUIDs.
+3. Use space-separated Key Value format in both Asset.dat and English.dat (not '=').
+4. Always include Reward_#_Modification Assign (or Increment/Decrement) when using Reward_#_Type Flag_Short. Remember Flag_Bool True maps to 1 and False maps to 0.
+5. Avoid flag ID collisions with Quest IDs (completing Quest ID N automatically sets flag N = 1).
+6. In NPCCommands CommandLines:
+   - Strip leading '/'.
+   - Always use {steamid} for player-targeted commands (give {steamid} ..., heal {steamid}, teleport {steamid} ...) and reserve {name} only for chat/say messages.
+   - Available placeholders: {steamid}, {name}, {flag}, {value}.
+   - Output exact XML <Binding> fields: QuestFlagId, TargetValue, MatchAnyValue, RunAsConsole, CooldownSeconds, ResetFlagAfterTrigger, RequiredPermission, CommandLines (<Command>).
+   - For repeatable NPC actions, set CooldownSeconds (> 0) and ResetFlagAfterTrigger = true so click-spam is prevented without requiring Cheats.
+```
+
