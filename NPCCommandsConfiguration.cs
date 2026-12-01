@@ -19,15 +19,25 @@ namespace NPCCommands
             TraceExecution = false;
             QuestBindings = new List<QuestActionBinding>
             {
-                new QuestActionBinding(5100, 1, true, new List<string>
-                {
-                    "say Trader arrival completed by {name}!",
-                    "give {steamid} 16"
-                }),
-                new QuestActionBinding(5105, 2, false, new List<string>
-                {
-                    "wallet"
-                })
+                new QuestActionBinding(
+                    questFlagId: 5100,
+                    targetValue: 1,
+                    runAsConsole: true,
+                    commandLines: new List<string>
+                    {
+                        "say Trader arrival completed by {name}!",
+                        "give {steamid} 16"
+                    },
+                    cooldownSeconds: 5,
+                    resetFlagAfterTrigger: true),
+                new QuestActionBinding(
+                    questFlagId: 5105,
+                    targetValue: 2,
+                    runAsConsole: false,
+                    commandLines: new List<string>
+                    {
+                        "wallet"
+                    })
             };
         }
     }

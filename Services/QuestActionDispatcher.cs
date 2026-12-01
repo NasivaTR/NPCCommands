@@ -1,25 +1,46 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using NPCCommands.Models;
 
 namespace NPCCommands.Services
 {
+    internal sealed class IndexedBinding
+    {
+        public int Index { get; }
+        public QuestActionBinding Rule { get; }
+
+        public IndexedBinding(int index, QuestActionBinding rule)
+        {
+            Index = index;
+            Rule = rule;
+        }
+    }
+
     internal sealed class QuestActionDispatcher
     {
-        private readonly Dictionary<long, QuestActionBinding[]> _index = new Dictionary<long, QuestActionBinding[]>();
+        private readonly List<IndexedBinding> _allBindings = new List<IndexedBinding>();
+        private readonly Dictionary<long, IndexedBinding[]> _exactIndex = new Dictionary<long, IndexedBinding[]>();
+        private readonly Dictionary<ushort, IndexedBinding[]> _wildcardIndex = new Dictionary<ushort, IndexedBinding[]>();
+        private readonly Dictionary<(ulong SteamId, int BindingIndex), long> _cooldowns =
+            new Dictionary<(ulong, int), long>();
 
-        public int BindingCount => _index.Count;
+        public int BindingCount => _allBindings.Count;
+        public IReadOnlyList<IndexedBinding> AllBindings => _allBindings;
 
         public void LoadBindings(IEnumerable<QuestActionBinding> bindings)
         {
-            _index.Clear();
+            Clear();
             if (bindings == null)
             {
                 return;
             }
 
-            var grouped = new Dictionary<long, List<QuestActionBinding>>();
+            var exactBuckets = new Dictionary<long, List<IndexedBinding>>();
+            var wildcardBuckets = new Dictionary<ushort, List<IndexedBinding>>();
+
+            int order = 0;
             foreach (QuestActionBinding entry in bindings)
             {
                 if (entry?.CommandLines == null || entry.CommandLines.Count == 0)
@@ -27,27 +48,120 @@ namespace NPCCommands.Services
                     continue;
                 }
 
-                long key = PackFlagKey(entry.QuestFlagId, entry.TargetValue);
-                if (!grouped.TryGetValue(key, out List<QuestActionBinding> list))
-                {
-                    list = new List<QuestActionBinding>();
-                    grouped[key] = list;
-                }
+                var indexed = new IndexedBinding(order++, entry);
+                _allBindings.Add(indexed);
 
-                list.Add(entry);
+                if (entry.MatchAnyValue)
+                {
+                    if (!wildcardBuckets.TryGetValue(entry.QuestFlagId, out List<IndexedBinding> wList))
+                    {
+                        wList = new List<IndexedBinding>();
+                        wildcardBuckets[entry.QuestFlagId] = wList;
+                    }
+                    wList.Add(indexed);
+                }
+                else
+                {
+                    long key = PackFlagKey(entry.QuestFlagId, entry.TargetValue);
+                    if (!exactBuckets.TryGetValue(key, out List<IndexedBinding> eList))
+                    {
+                        eList = new List<IndexedBinding>();
+                        exactBuckets[key] = eList;
+                    }
+                    eList.Add(indexed);
+                }
             }
 
-            foreach (KeyValuePair<long, List<QuestActionBinding>> pair in grouped)
+            foreach (KeyValuePair<long, List<IndexedBinding>> pair in exactBuckets)
             {
-                _index[pair.Key] = pair.Value.ToArray();
+                _exactIndex[pair.Key] = pair.Value.ToArray();
+            }
+
+            foreach (KeyValuePair<ushort, List<IndexedBinding>> pair in wildcardBuckets)
+            {
+                _wildcardIndex[pair.Key] = pair.Value.ToArray();
             }
         }
 
-        public void Clear() => _index.Clear();
-
-        public bool TryResolve(ushort flagId, short flagValue, out QuestActionBinding[] matched)
+        public void Clear()
         {
-            return _index.TryGetValue(PackFlagKey(flagId, flagValue), out matched);
+            _allBindings.Clear();
+            _exactIndex.Clear();
+            _wildcardIndex.Clear();
+            _cooldowns.Clear();
+        }
+
+        public void RemovePlayerCooldowns(ulong steamId)
+        {
+            if (_cooldowns.Count == 0)
+            {
+                return;
+            }
+
+            List<(ulong, int)> toRemove = null;
+            foreach (KeyValuePair<(ulong SteamId, int BindingIndex), long> entry in _cooldowns)
+            {
+                if (entry.Key.SteamId == steamId)
+                {
+                    if (toRemove == null)
+                    {
+                        toRemove = new List<(ulong, int)>();
+                    }
+                    toRemove.Add(entry.Key);
+                }
+            }
+
+            if (toRemove == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < toRemove.Count; i++)
+            {
+                _cooldowns.Remove(toRemove[i]);
+            }
+        }
+
+        public List<IndexedBinding> ResolveMatches(ushort flagId, short flagValue)
+        {
+            _exactIndex.TryGetValue(PackFlagKey(flagId, flagValue), out IndexedBinding[] exact);
+            _wildcardIndex.TryGetValue(flagId, out IndexedBinding[] wildcard);
+
+            if (exact == null && wildcard == null)
+            {
+                return null;
+            }
+
+            int capacity = (exact?.Length ?? 0) + (wildcard?.Length ?? 0);
+            var matches = new List<IndexedBinding>(capacity);
+            if (exact != null)
+            {
+                matches.AddRange(exact);
+            }
+            if (wildcard != null)
+            {
+                matches.AddRange(wildcard);
+            }
+            return matches;
+        }
+
+        public bool TryConsumeCooldown(ulong steamId, int bindingIndex, double cooldownSeconds)
+        {
+            if (cooldownSeconds <= 0)
+            {
+                return true;
+            }
+
+            long nowTicks = Stopwatch.GetTimestamp();
+            var key = (steamId, bindingIndex);
+            if (_cooldowns.TryGetValue(key, out long expiresAt) && nowTicks < expiresAt)
+            {
+                return false;
+            }
+
+            long durationTicks = (long)(cooldownSeconds * Stopwatch.Frequency);
+            _cooldowns[key] = nowTicks + durationTicks;
+            return true;
         }
 
         public static string FormatCommandLine(
