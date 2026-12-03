@@ -12,7 +12,7 @@
 
 ## Download
 
-- Click **[Releases](https://github.com/NasivaTR/NPCCommands/releases/latest)** on GitHub (or open the **[release/](./release)** folder) to download **`NPCCommands-v1.0.0.zip`** (includes `NPCCommands.dll`).
+- Click **[Releases](https://github.com/NasivaTR/NPCCommands/releases/latest)** on GitHub to download **`NPCCommands-v1.0.0.zip`** (includes `NPCCommands.dll`).
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## Installation
 
-1. Download **`NPCCommands-v1.0.0.zip`** from the **[Releases](https://github.com/NasivaTR/NPCCommands/releases/latest)** page (or [`release/`](./release)).
+1. Download **`NPCCommands-v1.0.0.zip`** from the **[Releases](https://github.com/NasivaTR/NPCCommands/releases/latest)** page.
 2. Copy **`NPCCommands.dll`** into:
    ```text
    U3DS/Servers/<YourServer>/Rocket/Plugins/NPCCommands.dll
@@ -397,4 +397,15 @@ Strict Unturned .dat & NPCCommands rules to follow:
    - Output exact XML <Binding> fields: QuestFlagId, TargetValue, MatchAnyValue, RunAsConsole, CooldownSeconds, ResetFlagAfterTrigger, RequiredPermission, CommandLines (<Command>).
    - For repeatable NPC actions, set CooldownSeconds (> 0) and ResetFlagAfterTrigger = true so click-spam is prevented without requiring Cheats.
 ```
+
+---
+
+## Support & Contact
+
+- **Discord:** `nasiva`
+- **Source & Issues:** [GitHub Repository](https://github.com/NasivaTR/NPCCommands)
+
+## License & Disclaimer
+
+Licensed under the **[MIT License](./LICENSE)**. Provided **"as is"**, without warranty or liability of any kind.
 
