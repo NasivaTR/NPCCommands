@@ -1,25 +1,25 @@
-# 🗣️ NPCCommands
+# NPCCommands
 
 **Run console or player commands when an NPC quest flag changes.**
 
 ![RocketMod](https://img.shields.io/badge/RocketMod-LDM-2563eb?style=for-the-badge) [![Release](https://img.shields.io/github/v/release/NasivaTR/NPCCommands?style=for-the-badge&color=16a34a)](https://github.com/NasivaTR/NPCCommands/releases/latest) [![License](https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge)](https://github.com/NasivaTR/NPCCommands/blob/main/LICENSE)
 
-[**⬇️ Download**](https://github.com/NasivaTR/NPCCommands/releases/latest) · [OpenMod version](https://github.com/NasivaTR/NPCCommands.OpenMod) · [NPC setup guide](https://github.com/NasivaTR/NPCCommands/blob/main/NPC-GUIDE.md)
+[**Download**](https://github.com/NasivaTR/NPCCommands/releases/latest) · [OpenMod version](https://github.com/NasivaTR/NPCCommands.OpenMod) · [NPC setup guide](https://github.com/NasivaTR/NPCCommands/blob/main/NPC-GUIDE.md)
 
-## ✨ Features
+## Features
 
 - Match an exact flag value, or any value of a flag.
 - Per-player cooldowns, optional permission check and automatic flag reset.
 - Run commands as the console or as the player, with placeholders.
 - Test bindings in-game with `/npcc`, no cheats needed.
 
-## ⚡ Setup
+## Setup
 
 1. Download the zip from [Releases](https://github.com/NasivaTR/NPCCommands/releases/latest).
 2. Copy `NPCCommands.dll` to `U3DS/Servers/<Server>/Rocket/Plugins/`.
 3. Restart the server, edit the files in `Plugins/NPCCommands/`, then run `/rocket reload NPCCommands`.
 
-## 🎮 Commands
+## Commands
 
 | Command | Permission | What it does |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Permission example:
 <Permission Cooldown="0">npcc</Permission>
 ```
 
-## ⚙️ Configuration
+## Configuration
 
 `NPCCommands.configuration.xml`
 
@@ -77,7 +77,7 @@ Permission example:
 </NPCCommandsConfiguration>
 ```
 
-## 💬 Translations
+## Translations
 
 `NPCCommands.en.translation.xml`
 
@@ -98,12 +98,12 @@ Permission example:
 </Translations>
 ```
 
-## 📌 Good to Know
+## Good to Know
 
 - Placeholders: `{steamid}`, `{name}`, `{flag}`, `{value}`. Use `{steamid}` for player targets, names may contain spaces.
 - Nothing happens on click? Set `TraceExecution` to `true` and watch the console.
 
-## 🤝 Support & Contact
+## Support & Contact
 
 Discord: `nasiva` · [Report an issue](https://github.com/NasivaTR/NPCCommands/issues)
 
